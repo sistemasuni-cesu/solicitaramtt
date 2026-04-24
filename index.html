@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo de Solicitação de Documentos – UniCesumar</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Merriweather:wght@300;400;700&display=swap');
+
+  :root {
+    --blue: #003366;
+    --blue-mid: #1a5276;
+    --accent: #e8a000;
+    --light: #f4f6fa;
+    --border: #c8d3e0;
+    --text: #1a2332;
+    --muted: #6b7a8d;
+    --white: #ffffff;
+    --green: #1a7a4a;
+    --red: #c0392b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--light);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .site-header {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+    color: #fff;
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 20px rgba(0,51,102,.35);
+  }
+  .logo-mark {
+    width: 52px; height: 52px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Merriweather', serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--blue);
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  }
+  .header-text h1 { font-size: 1.35rem; font-weight: 900; letter-spacing: .5px; }
+  .header-text p  { font-size: .82rem; opacity: .75; margin-top: 2px; }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 36px 20px 60px; }
+
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: 0 2px 24px rgba(0,51,102,.10);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .card-header {
+    background: var(--blue);
+    color: #fff;
+    padding: 16px 28px;
+    font-weight: 700;
+    font-size: .95rem;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-header .icon { font-size: 1.1rem; opacity: .8; }
+  .card-body { padding: 28px; }
+
+  .field-group { margin-bottom: 20px; }
+  .field-row { display: grid; gap: 16px; margin-bottom: 20px; }
+  .field-row.col-2 { grid-template-columns: 1fr 1fr; }
+  .field-row.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 6px;
+  }
+  label .req { color: var(--accent); margin-left: 2px; }
+
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="date"], select, textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Lato', sans-serif;
+    font-size: .93rem;
+    color: var(--text);
+    background: #fafbfd;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px rgba(26,82,118,.12);
+    background: #fff;
+  }
+  input.error, select.error, textarea.error {
+    border-color: var(--red);
+    background: #fff5f5;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+    margin-top: 4px;
+  }
+  .checkbox-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--light);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+  }
+  .checkbox-item:hover { border-color: var(--blue-mid); background: #eef3fa; }
+  .checkbox-item.checked { border-color: var(--blue); background: #e8eef8; }
+  .checkbox-item input[type="checkbox"] { display: none; }
+  .check-box {
+    width: 18px; height: 18px; border: 2px solid var(--border);
+    border-radius: 4px; background: #fff; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px; transition: all .2s;
+  }
+  .checkbox-item.checked .check-box { background: var(--blue); border-color: var(--blue); }
+  .check-box::after {
+    content: ''; width: 5px; height: 9px;
+    border: 2px solid #fff; border-top: none; border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+    display: none;
+  }
+  .checkbox-item.checked .check-box::after { display: block; }
+  .checkbox-label { font-size: .88rem; line-height: 1.35; }
+
+  .doc-error .checkbox-item { border-color: #e88; }
+
+  .bolsa-extra { margin-top: 10px; display: none; }
+  .bolsa-extra.visible { display: block; }
+
+  .conditional-block {
+    display: none;
+    margin-top: 20px;
+    padding: 18px;
+    background: #fffbf0;
+    border: 1.5px solid var(--accent);
+    border-radius: 10px;
+  }
+  .conditional-block.visible { display: block; }
+  .conditional-block label { color: #7a5a00; }
+
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0,51,102,.35);
+    transition: transform .15s, box-shadow .15s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,51,102,.4); }
+  .btn-generate:active { transform: translateY(0); }
+
+  .toast {
+    display: none;
+    align-items: center; gap: 12px;
+    background: var(--green);
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 10px;
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: .92rem;
+  }
+  .toast.visible { display: flex; }
+
+  .val-msg { font-size: .76rem; color: var(--red); margin-top: 4px; display: none; }
+  .val-msg.visible { display: block; }
+
+  .info-bar {
+    background: #e8eef8;
+    border-left: 4px solid var(--blue);
+    padding: 12px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: .83rem;
+    color: var(--blue-mid);
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 560px) {
+    .field-row.col-2, .field-row.col-3 { grid-template-columns: 1fr; }
+    .checkbox-grid { grid-template-columns: 1fr; }
+    .site-header { padding: 20px; }
+    .card-body { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo-mark">UC</div>
+  <div class="header-text">
+    <h1>Protocolo de Solicitação de Documentos</h1>
+    <p>UniCesumar – Secretaria Acadêmica</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="info-bar">
+    📋 Preencha todos os campos obrigatórios (<span style="color:var(--accent);font-weight:700;">*</span>) e clique em <strong>Gerar PDF</strong>. O arquivo será baixado automaticamente.
+  </div>
+
+  <!-- DADOS DO ALUNO -->
+  <div class="card">
+    <div class="card-header"><span class="icon">👤</span> Identificação do Solicitante</div>
+    <div class="card-body">
+
+      <div class="field-group">
+        <label>Nome completo <span class="req">*</span></label>
+        <input type="text" id="nome" placeholder="Digite seu nome completo e legível">
+        <div class="val-msg" id="val-nome">Por favor, informe seu nome completo.</div>
+      </div>
+
+      <div class="field-row col-2">
+        <div>
+          <label>RA (Registro Acadêmico) <span class="req">*</span></label>
+          <input type="text" id="ra" placeholder="Ex: 1234567">
+          <div class="val-msg" id="val-ra">Informe o RA.</div>
+        </div>
+        <div>
+          <label>Curso <span class="req">*</span></label>
+          <input type="text" id="curso" placeholder="Ex: Administração">
+          <div class="val-msg" id="val-curso">Informe o curso.</div>
+        </div>
+      </div>
+
+      <div class="field-row col-3">
+        <div>
+          <label>Série / Período</label>
+          <input type="text" id="serie" placeholder="Ex: 3º">
+        </div>
+        <div>
+          <label>Turno</label>
+          <select id="turno">
+            <option value="">Selecione</option>
+            <option>Matutino</option>
+            <option>Vespertino</option>
+            <option>Noturno</option>
+            <option>Integral</option>
+            <option>EAD</option>
+          </select>
+        </div>
+        <div>
+          <label>Turma</label>
+          <input type="text" id="turma" placeholder="Ex: A">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTATO -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📞</span> Contatos e Dados Pessoais</div>
+    <div class="card-body">
+
+      <div class="field-row col-2">
+        <div>
+          <label>Telefone residencial</label>
+          <input type="tel" id="tel" placeholder="(44) 0000-0000">
+        </div>
+        <div>
+          <label>Celular</label>
+          <input type="tel" id="celular" placeholder="(44) 9 0000-0000">
+        </div>
+      </div>
+
+      <div class="field-row col-2">
+        <div>
+          <label>RG</label>
+          <input type="text" id="rg" placeholder="00.000.000-0">
+        </div>
+        <div>
+          <label>CPF <span class="req">*</span></label>
+          <input type="text" id="cpf" placeholder="000.000.000-00">
+          <div class="val-msg" id="val-cpf">Informe o CPF.</div>
+        </div>
+      </div>
+
+      <div class="field-row col-2">
+        <div>
+          <label>Data de nascimento</label>
+          <input type="date" id="nascimento">
+        </div>
+        <div>
+          <label>E-mail</label>
+          <input type="email" id="email" placeholder="seu@email.com">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Nome da escola/faculdade que tinha meia passagem <span class="req">*</span></label>
+        <input type="text" id="escola" placeholder="Nome da instituição anterior">
+        <div class="val-msg" id="val-escola">Informe o nome da escola ou faculdade.</div>
+      </div>
+
+      <div class="field-row col-2">
+        <div>
+          <label>Endereço</label>
+          <input type="text" id="endereco" placeholder="Rua, número">
+        </div>
+        <div>
+          <label>Bairro</label>
+          <input type="text" id="bairro" placeholder="Bairro">
+        </div>
+      </div>
+
+      <div class="field-row col-2" style="margin-bottom:0">
+        <div>
+          <label>CEP</label>
+          <input type="text" id="cep" placeholder="00000-000">
+        </div>
+        <div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DOCUMENTOS -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📄</span> Documento a ser Solicitado</div>
+    <div class="card-body">
+
+      <label style="margin-bottom:14px;">Selecione o(s) documento(s) desejado(s) <span class="req">*</span></label>
+      <div class="val-msg" id="val-doc" style="margin-bottom:10px;">Selecione ao menos um documento.</div>
+
+      <div class="checkbox-grid" id="doc-grid">
+        <div class="checkbox-item">
+          <input type="checkbox" value="Declaração de matrícula simples">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Declaração de matrícula simples</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" value="Declaração para semana de provas">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Declaração para semana de provas</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" value="Declaração de matrícula para estágio">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Declaração de matrícula para estágio</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" value="Histórico">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Histórico</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="chk-passe" value="Declaração passe livre AMTT">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Declaração passe livre AMTT</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" value="Ementas">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Ementas</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="chk-meia" value="Declaração meia passagem AMTT">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Declaração meia passagem AMTT</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" value="Declaração de frequência">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Declaração de frequência</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" value="Assinatura termo de estágio">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Assinatura termo de estágio</span>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="chk-bolsa" value="Declaração de bolsa">
+          <div class="check-box"></div>
+          <span class="checkbox-label">Declaração de bolsa <span style="font-size:.8em;color:var(--muted)">(especifique o tipo)</span></span>
+        </div>
+      </div>
+
+      <!-- Tipo de bolsa -->
+      <div class="bolsa-extra" id="bolsa-extra">
+        <label>Tipo de bolsa (DEBOLS) <span class="req">*</span></label>
+        <input type="text" id="tipo-bolsa" placeholder="Ex: PROUNI, FIES, Institucional...">
+        <div class="val-msg" id="val-bolsa">Informe o tipo de bolsa.</div>
+      </div>
+
+      <!-- Linhas de ônibus -->
+      <div class="conditional-block" id="linhas-block">
+        <label>🚌 Linhas de ônibus que irá utilizar <span class="req">*</span></label>
+        <textarea id="linhas" rows="3" placeholder="Informe os números/nomes das linhas de ônibus..."></textarea>
+        <div class="val-msg" id="val-linhas">Informe as linhas de ônibus para este tipo de declaração.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- GERAR -->
+  <button class="btn-generate" onclick="gerarPDF()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 16l-4-4h3V4h2v8h3l-4 4z"/><path d="M4 18h16v2H4z"/></svg>
+    Gerar e Baixar PDF
+  </button>
+
+  <div class="toast" id="toast">
+    ✅ PDF gerado com sucesso! Verifique seus downloads.
+  </div>
+
+</div>
+
+<script>
+/* ── Checkbox toggle ── */
+document.querySelectorAll('.checkbox-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const cb = item.querySelector('input[type="checkbox"]');
+    cb.checked = !cb.checked;
+    item.classList.toggle('checked', cb.checked);
+    if (cb.checked) {
+      document.getElementById('val-doc').classList.remove('visible');
+      document.getElementById('doc-grid').classList.remove('doc-error');
+    }
+    updateConditionals();
+  });
+});
+
+function updateConditionals() {
+  const passe = document.getElementById('chk-passe').checked;
+  const meia  = document.getElementById('chk-meia').checked;
+  const bolsa = document.getElementById('chk-bolsa').checked;
+  document.getElementById('linhas-block').classList.toggle('visible', passe || meia);
+  document.getElementById('bolsa-extra').classList.toggle('visible', bolsa);
+}
+
+/* ── Field validation ── */
+function req(id, valId) {
+  const el = document.getElementById(id);
+  const ok = el.value.trim().length > 0;
+  el.classList.toggle('error', !ok);
+  document.getElementById(valId).classList.toggle('visible', !ok);
+  return ok;
+}
+
+function gerarPDF() {
+  let ok = true;
+  ok = req('nome',   'val-nome')   && ok;
+  ok = req('ra',     'val-ra')     && ok;
+  ok = req('curso',  'val-curso')  && ok;
+  ok = req('cpf',    'val-cpf')    && ok;
+  ok = req('escola', 'val-escola') && ok;
+
+  // documento obrigatório
+  const checkedDocs = [...document.querySelectorAll('#doc-grid input:checked')];
+  if (checkedDocs.length === 0) {
+    document.getElementById('val-doc').classList.add('visible');
+    document.getElementById('doc-grid').classList.add('doc-error');
+    ok = false;
+  }
+
+  // bolsa tipo obrigatório se bolsa marcada
+  if (document.getElementById('chk-bolsa').checked) {
+    ok = req('tipo-bolsa', 'val-bolsa') && ok;
+  }
+
+  // linhas obrigatório se passe/meia marcado
+  const passe = document.getElementById('chk-passe').checked;
+  const meia  = document.getElementById('chk-meia').checked;
+  if (passe || meia) ok = req('linhas', 'val-linhas') && ok;
+
+  if (!ok) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  buildPDF();
+}
+
+/* ── PDF Builder ── */
+function buildPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, H = 297, PL = 14, PR = 14, TW = W - PL - PR;
+  let y = 0;
+
+  const v    = id => document.getElementById(id).value.trim();
+  const docs = [...document.querySelectorAll('#doc-grid input:checked')].map(c => c.value);
+  const bolsaTipo = document.getElementById('chk-bolsa').checked ? v('tipo-bolsa') : '';
+  const today     = new Date().toLocaleDateString('pt-BR');
+
+  /* Garante espaço; se não couber, nova página */
+  function need(h) {
+    if (y + h > H - 14) { doc.addPage(); y = 14; }
+  }
+
+  /* ── Cabeçalho ── */
+  doc.setFillColor(0, 51, 102);
+  doc.rect(0, 0, W, 28, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(255,255,255);
+  doc.text('UNICESUMAR', W/2, 11, {align:'center'});
+  doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  doc.text('Secretaria Academica', W/2, 17, {align:'center'});
+  doc.setFont('helvetica','bold'); doc.setFontSize(10.5);
+  doc.text('PROTOCOLO DE SOLICITACAO DE DOCUMENTOS', W/2, 24, {align:'center'});
+  y = 34;
+
+  /* ── Barra de meta ── */
+  doc.setFillColor(240,244,250);
+  doc.rect(PL, y, TW, 10, 'F');
+  doc.setDrawColor(180,195,215); doc.rect(PL, y, TW, 10);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(80,80,80);
+  doc.text('Solicitacao n: _______________', PL+3, y+6.5);
+  doc.text('Data: ' + today, W/2-12, y+6.5);
+  doc.text('Colaborador: _______________', W-PR-56, y+6.5);
+  y += 14;
+
+  /* ── Helpers ── */
+  function secTitle(txt) {
+    need(16);
+    doc.setFillColor(0,51,102); doc.rect(PL, y, TW, 7, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(255,255,255);
+    doc.text(txt.toUpperCase(), PL+3, y+5);
+    y += 10; doc.setTextColor(30,30,30);
+  }
+
+  function field(lbl, val, x, fw) {
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(100,100,110);
+    doc.text(lbl, x, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(20,20,20);
+    doc.text(val || '-', x, y+5);
+    doc.setDrawColor(190,200,215); doc.line(x, y+6.5, x+fw, y+6.5);
+  }
+
+  const c1 = TW*0.4, c2 = TW*0.6, c3 = TW/3;
+
+  /* ── Seção 1: Identificação ── */
+  secTitle('Identificacao do Solicitante');
+  need(44);
+  doc.setFillColor(252,253,255); doc.rect(PL, y-3, TW, 44, 'F');
+  field('Nome Completo', v('nome'), PL, TW); y += 14;
+  field('RA', v('ra'), PL, c1-4);
+  field('Curso', v('curso'), PL+c1, c2); y += 14;
+  field('Serie / Periodo', v('serie'), PL, c3-4);
+  field('Turno', v('turno'), PL+c3, c3-4);
+  field('Turma', v('turma'), PL+c3*2, c3); y += 16;
+
+  /* ── Seção 2: Contatos ── */
+  secTitle('Contatos e Dados Pessoais');
+  need(64);
+  doc.setFillColor(252,253,255); doc.rect(PL, y-3, TW, 64, 'F');
+  field('Tel. (res)', v('tel'), PL, c1-4);
+  field('Celular', v('celular'), PL+c1, c2); y += 14;
+  field('RG', v('rg'), PL, c1-4);
+  field('CPF', v('cpf'), PL+c1, c2); y += 14;
+  field('Nome da escola/faculdade (meia passagem anterior)', v('escola'), PL, TW); y += 14;
+  field('Endereco', v('endereco'), PL, c1*1.2);
+  field('Bairro', v('bairro'), PL+c1*1.2+4, c1*0.5);
+  field('CEP', v('cep'), PL+c1*1.8, c3*0.6); y += 14;
+  const nasc = v('nascimento') ? new Date(v('nascimento')+'T12:00').toLocaleDateString('pt-BR') : '';
+  field('Data de Nascimento', nasc, PL, c1-4);
+  field('E-mail', v('email'), PL+c1, c2); y += 16;
+
+  /* ── Seção 3: Documentos ── */
+  secTitle('Documento(s) a ser(em) Solicitado(s)');
+  const allDocs = [
+    'Declaração de matrícula simples',     'Declaração para semana de provas',
+    'Declaração de matrícula para estágio','Histórico',
+    'Declaração passe livre AMTT',          'Ementas',
+    'Declaração meia passagem AMTT',        'Declaração de frequência',
+    'Assinatura termo de estágio',          'Declaração de bolsa'
+  ];
+  const half = Math.ceil(allDocs.length / 2);
+  const docH = half * 8.5 + 6;
+  need(docH);
+  doc.setFillColor(252,253,255); doc.rect(PL, y-3, TW, docH, 'F');
+
+  for (let i = 0; i < half; i++) {
+    const ld = allDocs[i], rd = allDocs[i+half];
+    const lc = docs.includes(ld), rc = rd && docs.includes(rd);
+
+    doc.setFontSize(8);
+    // left
+    doc.setFont('helvetica', lc ? 'bold' : 'normal');
+    doc.setTextColor(lc ? 0 : 120, lc ? 51 : 120, lc ? 102 : 130);
+    if (lc) { doc.setFillColor(0,51,102);     doc.rect(PL+2, y-1, 3.5, 3.5, 'F'); }
+    else    { doc.setDrawColor(160,170,185);  doc.rect(PL+2, y-1, 3.5, 3.5); }
+    doc.text((ld === 'Declaração de bolsa' && bolsaTipo ? ld+' - '+bolsaTipo : ld), PL+8, y+2);
+
+    // right
+    if (rd) {
+      doc.setFont('helvetica', rc ? 'bold' : 'normal');
+      doc.setTextColor(rc ? 0 : 120, rc ? 51 : 120, rc ? 102 : 130);
+      if (rc) { doc.setFillColor(0,51,102);    doc.rect(W/2+2, y-1, 3.5, 3.5, 'F'); }
+      else    { doc.setDrawColor(160,170,185); doc.rect(W/2+2, y-1, 3.5, 3.5); }
+      doc.text((rd === 'Declaração de bolsa' && bolsaTipo ? rd+' - '+bolsaTipo : rd), W/2+8, y+2);
+    }
+    y += 8.5;
+  }
+  y += 6;
+
+  /* ── Linhas de ônibus (condicional) ── */
+  const passe = document.getElementById('chk-passe').checked;
+  const meia  = document.getElementById('chk-meia').checked;
+  if (passe || meia) {
+    const linhasText = v('linhas');
+    const lines      = doc.splitTextToSize(linhasText, TW - 6);
+    const bH         = Math.max(22, lines.length * 5 + 12);
+    need(bH + 22);
+    secTitle('Linhas de Onibus (Passe Livre / Meia Passagem AMTT)');
+    doc.setFillColor(255,251,240); doc.setDrawColor(220,160,0);
+    doc.rect(PL, y-3, TW, bH, 'FD');
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(30,30,30);
+    doc.text(lines, PL+3, y+5);
+    y += bH + 6;
+  }
+
+  /* ── Canhoto – sempre na mesma página, sem corte ── */
+  const CANHOTO_TOTAL = 48; // linha tracejada + box 34mm + margem
+  need(CANHOTO_TOTAL);
+
+  y += 4;
+  // linha tracejada separadora
+  doc.setDrawColor(130,140,155);
+  doc.setLineDashPattern([3,3], 0);
+  doc.line(PL, y, W-PR, y);
+  doc.setLineDashPattern([], 0);
+  y += 7;
+
+  // box do canhoto
+  const boxH = 34;
+  doc.setFillColor(245,247,252);
+  doc.rect(PL, y, TW, boxH, 'F');
+  doc.setDrawColor(180,195,215);
+  doc.rect(PL, y, TW, boxH);
+
+  // coluna esquerda: campos
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(0,51,102);
+  doc.text('SOLICITACAO N:', PL+4, y+9);
+  doc.text('DATA DE SOLICITACAO:', PL+4, y+19);
+  doc.text('ATENDENTE:', PL+4, y+29);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(70,70,70);
+  doc.text('_______________________', PL+39, y+9);
+  doc.text(today, PL+57, y+19);
+  doc.text('_______________________', PL+31, y+29);
+
+  // coluna direita: obs
+  const ox = W/2 + 4;
+  doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(0,51,102);
+  doc.text('Obs.:', ox, y+14);
+  doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(70,70,70);
+  doc.text('O documento solicitado so sera entregue ao', ox+10, y+14);
+  doc.text('academico mediante entrega deste canhoto.', ox+10, y+21);
+
+  /* ── Salvar ── */
+  doc.save('Protocolo_AMTT_' + (v('nome').replace(/\s+/g,'_') || 'aluno') + '.pdf');
+
+  const toast = document.getElementById('toast');
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), 4000);
+}
+</script>
+</body>
+</html>
